@@ -1,0 +1,26 @@
+views:
+  ai_query.view_ds_proj_inform:
+    business_rules:
+      在建项目: |
+        判定条件：fd_project_status IN ('建设中','立项完成')。
+      立项项目: |
+        判定条件：fd_project_status IN ('立项完成','建设中','已验收','质保完成')。
+      项目完成进度: |
+        逐项目直接读取 fd_excute_pg，取值0~100。
+        输出该指标时过滤 fd_excute_pg IS NOT NULL，不做二次聚合。
+      项目整体完成进度: |
+        AVG(fd_excute_pg)。
+        输出该指标时过滤 fd_excute_pg IS NOT NULL。
+      项目整体结算进度: |
+        AVG(fd_settle_pg)，取值0~100。
+      项目类型: |
+        {"0":"系统开发类项目","1":"系统推广类项目","12":"咨询服务类项目","4":"成品采购类项目","5":"基础设施建设类项目","6":"网络安全类项目","7":"运维保障类项目","50":"产业数字化项目"}
+      项目阶段: null
+      结算滞后: |
+        结算进度小于执行进度：
+        fd_settle_pg < fd_excute_pg。
+      里程碑逾期: null
+      合同履约异常: null
+      项目金额: |
+        取“项目最终金额”；该字段为空时取“拟定项目金额”。
+        COALESCE(fd_final_project_amount, fd_account)。
